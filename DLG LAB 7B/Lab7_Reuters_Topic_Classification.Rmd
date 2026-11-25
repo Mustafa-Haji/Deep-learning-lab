@@ -1,0 +1,87 @@
+---
+title: "Lab 7 – Example B: Reuters Topic Classification using Bidirectional LSTM"
+subtitle: "Deep Learning Laboratory (23DS5PCDLG)"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    number_sections: true
+---
+
+# Aim
+
+To build and evaluate a Bidirectional LSTM model for classifying Reuters newswire articles into 46 topic categories.
+
+# Dataset
+
+The experiment uses the Reuters dataset available through `tensorflow.keras.datasets.reuters`.
+
+- Vocabulary size: 10,000 most frequent words
+- Maximum sequence length: 200 tokens
+- Training samples: 8,982
+- Number of topic classes: 46 (labels 0–45)
+
+# Model Architecture
+
+The model consists of the following layers:
+
+1. **Input:** accepts sequences of 200 tokens.
+2. **Embedding:** converts word indices into 128-dimensional trainable vectors.
+3. **Bidirectional LSTM:** uses 64 units in each direction and returns one summary vector.
+4. **Dropout:** uses a dropout rate of 0.5 to help reduce overfitting.
+5. **Dense output:** contains 46 neurons with softmax activation, one for each topic.
+
+The model summary in the notebook reports **1,384,750 total trainable parameters**.
+
+# Training Configuration
+
+- Optimizer: Adam
+- Loss function: `sparse_categorical_crossentropy`
+- Metric: Accuracy
+- Epochs: 10
+- Batch size: 64
+- Validation split: 20%
+
+The labels are integer class IDs (0–45), so sparse categorical crossentropy is used instead of categorical crossentropy, which expects one-hot encoded targets.
+
+# Evaluation Results
+
+The recorded test accuracy from the supplied notebook is **63.09%**.
+
+The first five predictions printed by the notebook were:
+
+| Review | True topic | Predicted topic |
+|---:|---:|---:|
+| 1 | 3 | 4 |
+| 2 | 10 | 4 |
+| 3 | 1 | 16 |
+| 4 | 4 | 4 |
+| 5 | 4 | 16 |
+
+These predictions show that the model correctly classified the fourth sample and misclassified the other four samples.
+
+# Task 6 – Short Questions and Answers
+
+## 1. What are the three differences between this model and Example A (output units, activation, loss)?
+
+Example A uses 1 output neuron with sigmoid activation and binary crossentropy loss for binary classification. Example B uses 46 output neurons with softmax activation and sparse categorical crossentropy loss for multi-class classification.
+
+## 2. Why sparse categorical crossentropy here instead of categorical crossentropy?
+
+The target labels are stored as integers from 0 to 45 rather than one-hot encoded vectors. Sparse categorical crossentropy directly accepts integer class labels.
+
+## 3. The Embedding and Bidirectional LSTM layers are identical to Example A. What does that tell you about reusing a sequence backbone across tasks?
+
+It shows that the same sequence-processing backbone can be reused for different classification tasks. The Embedding layer learns word representations, and the Bidirectional LSTM captures contextual information. The output layer and loss function can be changed according to the classification task.
+
+## 4. Multi-class accuracy is lower than IMDB accuracy. Give one reason why 46-way is harder than 2-way.
+
+Multi-class classification is more difficult because the model must distinguish between 46 different topics instead of only two sentiment classes. Some topics may also contain similar words and contextual information, making classification harder.
+
+# Conclusion
+
+A Bidirectional LSTM model was built and trained on the Reuters newswire dataset to classify articles into 46 topic categories. The model achieved **63.09% test accuracy**. The experiment demonstrates how the output layer, activation function, and loss function are adapted when moving from binary sentiment classification to multi-class topic classification.
+
+---
+
+**Note:** This R Markdown file is a written lab report based on the results recorded in the supplied Python notebook. The original model and training code are implemented in Python using TensorFlow/Keras; this report does not independently rerun that Python notebook.
